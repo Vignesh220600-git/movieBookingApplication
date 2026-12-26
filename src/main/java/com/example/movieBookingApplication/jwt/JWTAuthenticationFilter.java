@@ -38,6 +38,7 @@ public class JWTAuthenticationFilter  extends OncePerRequestFilter {
         }
         final String jwtToken = authHeader.substring(7);
         try {
+
             final String username = jwtService.extractUsername(jwtToken);
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 User user = userRepository.findByUsername(username).orElse(null);
@@ -49,7 +50,7 @@ public class JWTAuthenticationFilter  extends OncePerRequestFilter {
                 }
             }
         } catch (JwtException | IllegalArgumentException e) {
-            // invalid or expired token: stay unauthenticated
+
         }
         filterChain.doFilter(request, response);
     }

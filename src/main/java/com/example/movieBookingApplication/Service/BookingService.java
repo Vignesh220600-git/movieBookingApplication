@@ -7,8 +7,8 @@ import com.example.movieBookingApplication.Entity.Show;
 import com.example.movieBookingApplication.Entity.User;
 import com.example.movieBookingApplication.Repository.BookingRepository;
 import com.example.movieBookingApplication.Repository.ShowRepository;
-import com.example.movieBookingApplication.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;   // CHANGED
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -24,11 +24,7 @@ public class BookingService {
     @Autowired
     private ShowRepository showRepository;
 
-    @Autowired
-    private UserRepository userRepository;
-
-
-    public Booking createBooking(BookingDTO bookingDTO) {
+    public Booking createBooking(BookingDTO bookingDTO, User user) {   // CHANGED
         Show show = showRepository.findById(bookingDTO.getShow_id()).orElseThrow(()-> new RuntimeException("Show not found"));
         if(!isSeatsAvailable(show.getId(),bookingDTO.getNumberOfSeats())){
             throw new RuntimeException("Not enough seat are available");
@@ -38,23 +34,16 @@ public class BookingService {
         }
         validateDuplicateSeats(show.getId(),bookingDTO.getSeatNumbers());
 
-        User user = userRepository.findById(bookingDTO.getUser_id()).orElseThrow(()-> new RuntimeException("User not found"));
-
         Booking booking = new Booking();
-        booking.setUser(user);
+        booking.setUser(user);   // the logged-in user
         booking.setShow(show);
         booking.setNumberOfSeats(bookingDTO.getNumberOfSeats());
         booking.setSeatNumbers(bookingDTO.getSeatNumbers());
         booking.setPrice(calculateTotalAmount(show.getPrice(),bookingDTO.getNumberOfSeats()));
         booking.setBookingTime(LocalDateTime.now());
         booking.setBookingStatus(BookingStatus.PENDING);
-
         return bookingRepository.save(booking);
-
     }
-
-
-
 
     public List<Booking> getUserBooking(Long id) {
         return bookingRepository.findByUserId(id);
@@ -64,51 +53,52 @@ public class BookingService {
         return bookingRepository.findByShowId(id);
     }
 
-    public Booking confimrBooking(Long bookingId) {
+    public Booking confimrBooking(Long bookingId, User user) {   // CHANGED
         Booking booking = bookingRepository.findById(bookingId).orElseThrow(()->new RuntimeException("Booking not found"));
+        checkOwner(booking, user);   // CHANGED
         if(booking.getBookingStatus() != BookingStatus.PENDING){
             throw new RuntimeException("Booking is not in pending state");
         }
-
         //payment process
         booking.setBookingStatus(BookingStatus.CONFIRMED);
         return bookingRepository.save(booking);
     }
 
-    public Booking cancelBooking(Long bookingId) {
+    public Booking cancelBooking(Long bookingId, User user) {   // CHANGED
         Booking booking = bookingRepository.findById(bookingId).orElseThrow(()->new RuntimeException("Booking not found"));
-        
+        checkOwner(booking, user);   // CHANGED
         validateCancellation(booking);
-
         booking.setBookingStatus(BookingStatus.CANCELLED);
         return bookingRepository.save(booking);
     }
-    public List<Booking> getBookingByStatus(String status) {
+
+    public List<Booking> getBookingByStatus(BookingStatus status) {
         return bookingRepository.findByBookingStatus(status);
     }
-    public boolean isSeatsAvailable(Long showId , Integer numberOfSeats){
+
+    private void checkOwner(Booking booking, User user) {   // CHANGED: new method
+        if (!booking.getUser().getId().equals(user.getId())) {
+            throw new AccessDeniedException("This is not your booking");
+        }
+    }
+
+    public boolean isSeatsAvailable(Long showId, Integer numberOfSeats){
         Show show = showRepository.findById(showId).orElseThrow(()->new RuntimeException("Shows not found"));
-
         int bookedSeats = show.getBooking().stream().filter(booking -> booking.getBookingStatus() != BookingStatus.CANCELLED).mapToInt(Booking::getNumberOfSeats).sum();
-
         return (show.getTheater().getTheaterCapacity() - bookedSeats) >= numberOfSeats;
     }
 
-
     private void validateDuplicateSeats(Long showId, List<String> seatNumbers) {
         Show show = showRepository.findById(showId).orElseThrow(()->new RuntimeException("Shows not found"));
-
         Set<String> occupiedSeats = show.getBooking().stream().filter(b->b.getBookingStatus()!= BookingStatus.CANCELLED).flatMap(b->b.getSeatNumbers().stream()).collect(Collectors.toSet());
-
         List<String> duplicateSeats = seatNumbers.stream().filter(occupiedSeats::contains).collect(Collectors.toList());
-
         if(!duplicateSeats.isEmpty()){
             throw new RuntimeException("Seats are already booked");
         }
-
     }
+
     public Double calculateTotalAmount(double price, Integer numberOfSeats) {
-    return price * numberOfSeats;
+        return price * numberOfSeats;
     }
 
     private void validateCancellation(Booking booking) {

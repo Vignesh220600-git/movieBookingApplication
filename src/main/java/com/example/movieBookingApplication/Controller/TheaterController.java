@@ -27,13 +27,13 @@ public class TheaterController {
         return ResponseEntity.ok(theaterService.getTheaterByLocation(location));
     }
 
-    @PostMapping("update-theater")
+    @PutMapping("/update-theater/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Theater> updateTheater(@PathVariable Long id, @RequestBody TheaterDTO theaterDTO){
         return  ResponseEntity.ok(theaterService.updateTheater(id,theaterDTO));
     }
 
-    @DeleteMapping("delete-user")
+    @DeleteMapping("/delete-theater/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id){
         theaterService.deleteTheater(id);

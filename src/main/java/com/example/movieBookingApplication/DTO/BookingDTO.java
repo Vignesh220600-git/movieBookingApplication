@@ -13,6 +13,5 @@ public class BookingDTO {
     private Double price;
     private BookingStatus bookingStatus;
     private List<String> seatNumbers;
-    private Long user_id;
     private Long show_id;
 }

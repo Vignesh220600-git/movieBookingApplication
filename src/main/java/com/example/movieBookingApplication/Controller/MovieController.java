@@ -48,7 +48,7 @@ public class MovieController {
         return ResponseEntity.ok(movieService.updateMovie(id,movieDTO));
     }
 
-    @DeleteMapping("delete-movie/id")
+    @DeleteMapping("/delete-movie/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteMovie(@PathVariable Long id){
         movieService.deleteMovie(id);

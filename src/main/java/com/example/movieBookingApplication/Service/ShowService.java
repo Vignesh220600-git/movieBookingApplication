@@ -45,19 +45,14 @@ public class ShowService {
     }
 
     public List<Show> getShowByMovie(Long movieID) {
-        Optional<List<Show>> showLists =
-                showRepository.findByMovieId(movieID);
+        Optional<List<Show>> showLists = showRepository.findByMovieId(movieID);
         if(showLists.isPresent()){
             return showLists.get();
         } else throw new RuntimeException("No Shows available for this movie ");
     }
 
-    public List<Theater> getShowByTheater(Long theaterId) {
-        Optional<List<Theater>> theaterLists =
-                showRepository.findByTheaterId(theaterId);
-        if(theaterLists.isPresent()){
-            return theaterLists.get();
-        } else throw new RuntimeException("No Theaters available for this movie ");
+    public List<Show> getShowByTheater(Long theaterId) {
+        return showRepository.findByTheaterId(theaterId);
     }
 
     public Show updateShow(Long id, ShowDTO showDTO) {
@@ -81,7 +76,7 @@ public class ShowService {
              throw new RuntimeException("No show available for the id "+ id);
         }
         List <Booking> bookings = showRepository.findById(id).get().getBooking();
-        if(bookings.isEmpty()){
+        if(!bookings.isEmpty()){
             throw new RuntimeException("Can't delete show with existing booking");
         }
         showRepository.deleteById(id);

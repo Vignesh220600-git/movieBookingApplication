@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
+import org.springframework.security.access.prepost.PreAuthorize;
 @RestController
 @RequestMapping("api/show")
 public class ShowController {
@@ -32,7 +32,7 @@ public class ShowController {
     }
 
     @GetMapping("/by-theater/{id}")
-    public ResponseEntity<List<Theater>> getShowByTheater(@PathVariable Long id) {
+    public ResponseEntity<List<Show>> getShowByTheater(@PathVariable Long id) {   // CHANGED
         return ResponseEntity.ok(showService.getShowByTheater(id));
     }
 
@@ -41,6 +41,7 @@ public class ShowController {
         return ResponseEntity.ok(showService.updateShow(id,showDTO));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<Void> deleteShow(@PathVariable Long id){
         showService.deleteShow(id);

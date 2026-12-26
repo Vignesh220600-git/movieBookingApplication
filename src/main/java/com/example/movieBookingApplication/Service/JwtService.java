@@ -32,7 +32,17 @@ public class JwtService {
         return claimResolver.apply(claims);
     }
     private Claims extractAllClaim(String jwtToken){
-        return Jwts.parser().verifyWith(getSignInKey()).build().parseSignedClaims(jwtToken).getPayload();
+        try {
+            return Jwts.parser()
+                    .verifyWith(getSignInKey())
+                    .build()
+                    .parseSignedClaims(jwtToken)
+                    .getPayload();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw e;
+        }
 
     }
     public SecretKey getSignInKey(){

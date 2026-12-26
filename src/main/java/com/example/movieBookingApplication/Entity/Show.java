@@ -1,5 +1,6 @@
 package com.example.movieBookingApplication.Entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -23,7 +24,7 @@ public class Show {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "theater_id" , nullable = false)
     private Theater theater;
-
+    @JsonIgnore
     @OneToMany(mappedBy = "show", fetch = FetchType.LAZY)
     private List<Booking> booking;
 }
