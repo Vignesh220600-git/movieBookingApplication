@@ -33,4 +33,4 @@ build/
 ### VS Code ###
 .vscode/
 
-application_copy.properties
+src/main/resources/application_copy.properties
