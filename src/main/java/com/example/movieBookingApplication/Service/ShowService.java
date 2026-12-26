@@ -63,6 +63,7 @@ public class ShowService {
         Theater theater = theaterRepository.findById(showDTO.getTheaterId()).orElseThrow(()->new RuntimeException("No Theater found for id " +showDTO.getTheaterId()));
 
         show.setPrice(showDTO.getPrice());
+        show.setShowTime(showDTO.getShowTime());
         show.setMovie(movie);
         show.setTheater(theater);
 

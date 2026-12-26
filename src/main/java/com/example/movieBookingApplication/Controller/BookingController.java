@@ -21,17 +21,17 @@ public class BookingController {
 
     @PostMapping("/create-booking")
     public ResponseEntity<Booking> createBooking(@RequestBody BookingDTO bookingDTO,
-                                                 @AuthenticationPrincipal User user) {   // CHANGED
+                                                 @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(bookingService.createBooking(bookingDTO, user));
     }
 
-    @GetMapping("/my-bookings")   // CHANGED
+    @GetMapping("/my-bookings")
     public ResponseEntity<List<Booking>> getMyBookings(@AuthenticationPrincipal User user) {
         return ResponseEntity.ok(bookingService.getUserBooking(user.getId()));
     }
 
     @GetMapping("/get-show-bookings/{id}")
-    @PreAuthorize("hasRole('ADMIN')")   // CHANGED
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<Booking>> getShowBookings(@PathVariable Long id) {
         return ResponseEntity.ok(bookingService.getShowBooking(id));
     }
