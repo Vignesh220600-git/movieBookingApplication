@@ -1,0 +1,137 @@
+# Movie Booking Application
+
+A REST API for booking movie tickets, built with Spring Boot.
+
+## Features
+
+- User registration and login with JWT authentication
+- User and admin roles
+- Manage movies, theatres and shows (admin)
+- Book, confirm and cancel seats
+- Seat locking to prevent double booking
+- Request validation and consistent error responses
+
+## Tech stack
+
+Java 21, Spring Boot, Spring Security, Spring Data JPA, MySQL, JJWT, Lombok, Maven
+
+## Getting started
+
+### Requirements
+
+- Java 21
+- A running MySQL server
+
+### Setup
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/Vignesh220600-git/movieBookingApplication.git
+   cd movieBookingApplication
+   ```
+
+2. Create a database:
+
+   ```sql
+   CREATE DATABASE movie_booking;
+   ```
+
+3. Create `local.properties` in the project root. Do not commit this file.
+
+   ```properties
+   DB_URL=jdbc:mysql://localhost:3306/movie_booking
+   DB_USERNAME=root
+   DB_PASSWORD=your_db_password
+   JWT_SECRET=replace_with_a_random_string_of_at_least_32_characters
+   ADMIN_PASSWORD=your_admin_password
+   ```
+
+   `ADMIN_USERNAME` (default `admin`) and `ADMIN_EMAIL` (default `admin@example.com`) are optional.
+
+4. Run the application:
+
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+
+The API runs at `http://localhost:8080`. The admin account is created on first start.
+
+## Authentication
+
+Log in to get a token:
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "your_admin_password" }
+```
+
+Send the `jwtToken` from the response with every other request (except registration):
+
+```
+Authorization: Bearer <token>
+```
+
+Tokens expire after 1 hour.
+
+## API endpoints
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/api/auth/register` | Public |
+| POST | `/api/auth/login` | Public |
+| POST | `/api/admin/register-admin` | Admin |
+| GET | `/api/movies/get-all-movies` | User |
+| GET | `/api/movies/get-movies-by-genre?genre=` | User |
+| GET | `/api/movies/get-movies-by-language?language=` | User |
+| GET | `/api/movies/get-movies-by-title?title=` | User |
+| POST | `/api/movies/add-movie` | Admin |
+| PUT | `/api/movies/update-movie/{id}` | Admin |
+| DELETE | `/api/movies/delete-movie/{id}` | Admin |
+| GET | `/api/theater/get-theater-by-location?location=` | User |
+| POST | `/api/theater/add-theater` | Admin |
+| PUT | `/api/theater/update-theater/{id}` | Admin |
+| DELETE | `/api/theater/delete-theater/{id}` | Admin |
+| GET | `/api/show/get-all` | User |
+| GET | `/api/show/by-movie/{id}` | User |
+| GET | `/api/show/by-theater/{id}` | User |
+| POST | `/api/show/create` | Admin |
+| PUT | `/api/show/update/{id}` | Admin |
+| DELETE | `/api/show/delete/{id}` | Admin |
+| POST | `/api/booking/create-booking` | User |
+| GET | `/api/booking/my-bookings` | User |
+| PUT | `/api/booking/{id}/confirm` | Booking owner |
+| PUT | `/api/booking/{id}/cancel` | Booking owner |
+| GET | `/api/booking/get-show-bookings/{id}` | Admin |
+| GET | `/api/booking/get-booking-by-status/{status}` | Admin |
+
+## Example booking
+
+```http
+POST /api/booking/create-booking
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{ "show_id": 1, "numberOfSeats": 2, "seatNumbers": ["A1", "A2"] }
+```
+
+## Business rules
+
+- A booking holds 1 to 10 seats, and a seat cannot be booked twice.
+- Shows that have started cannot be booked or confirmed.
+- Bookings can be cancelled up to 2 hours before the show.
+- A theatre cannot have overlapping shows.
+- A show with active bookings cannot change its movie, theatre or time.
+
+## Errors
+
+```json
+{
+  "timestamp": "2026-12-27T10:15:30",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "email: Email is not valid"
+}
+```
