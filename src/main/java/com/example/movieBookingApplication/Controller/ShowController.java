@@ -4,6 +4,7 @@ import com.example.movieBookingApplication.DTO.ShowDTO;
 import com.example.movieBookingApplication.Entity.Show;
 import com.example.movieBookingApplication.Entity.Theater;
 import com.example.movieBookingApplication.Service.ShowService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,12 +34,12 @@ public class ShowController {
     }
 
     @GetMapping("/by-theater/{id}")
-    public ResponseEntity<List<Show>> getShowByTheater(@PathVariable Long id) {
+    public ResponseEntity<List<Show>> getShowByTheater(@Valid @PathVariable Long id) {
         return ResponseEntity.ok(showService.getShowByTheater(id));
     }
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/update/{id}")
-    public ResponseEntity<Show> updateShow(@PathVariable Long id ,@RequestBody ShowDTO showDTO){
+    public ResponseEntity<Show> updateShow(@PathVariable Long id ,@Valid @RequestBody ShowDTO showDTO){
         return ResponseEntity.ok(showService.updateShow(id,showDTO));
     }
 

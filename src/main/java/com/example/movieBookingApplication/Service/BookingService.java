@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -28,6 +29,12 @@ public class BookingService {
     @Transactional
     public Booking createBooking(BookingDTO bookingDTO, User user) {
         Show show = showRepository.findByIdForUpdate(bookingDTO.getShow_id()).orElseThrow(()-> ApiException.notFound("Show not found"));
+        if (!show.getShowTime().isAfter(LocalDateTime.now())) {
+            throw ApiException.badRequest("This show has already started");
+        }
+        if (new HashSet<>(bookingDTO.getSeatNumbers()).size() != bookingDTO.getSeatNumbers().size()) {
+            throw ApiException.badRequest("The same seat is listed more than once");
+        }
         if(!isSeatsAvailable(show.getId(),bookingDTO.getNumberOfSeats())){
             throw ApiException.conflict("Not enough seats available");
         }
@@ -58,6 +65,9 @@ public class BookingService {
     public Booking confimrBooking(Long bookingId, User user) {
         Booking booking = bookingRepository.findById(bookingId).orElseThrow(()-> ApiException.notFound("Booking not found"));
         checkOwner(booking, user);
+        if (!booking.getShow().getShowTime().isAfter(LocalDateTime.now())) {
+            throw ApiException.badRequest("This show has already started");
+        }
         if(booking.getBookingStatus() != BookingStatus.PENDING){
             throw ApiException.conflict("Booking is not pending");
         }

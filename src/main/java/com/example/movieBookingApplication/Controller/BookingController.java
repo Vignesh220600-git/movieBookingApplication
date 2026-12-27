@@ -5,6 +5,7 @@ import com.example.movieBookingApplication.Entity.Booking;
 import com.example.movieBookingApplication.Entity.BookingStatus;
 import com.example.movieBookingApplication.Entity.User;
 import com.example.movieBookingApplication.Service.BookingService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,7 +21,7 @@ public class BookingController {
     private BookingService bookingService;
 
     @PostMapping("/create-booking")
-    public ResponseEntity<Booking> createBooking(@RequestBody BookingDTO bookingDTO,
+    public ResponseEntity<Booking> createBooking(@Valid @RequestBody BookingDTO bookingDTO,
                                                  @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(bookingService.createBooking(bookingDTO, user));
     }

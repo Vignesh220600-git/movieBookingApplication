@@ -72,6 +72,9 @@ public class MovieService {
     }
 
     public void deleteMovie(Long id) {
+        if (!movieRepository.existsById(id)) {
+            throw ApiException.notFound("Movie not found");
+        }
         movieRepository.deleteById(id);
     }
 }

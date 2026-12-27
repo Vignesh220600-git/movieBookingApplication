@@ -3,6 +3,7 @@ package com.example.movieBookingApplication.Controller;
 import com.example.movieBookingApplication.DTO.TheaterDTO;
 import com.example.movieBookingApplication.Entity.Theater;
 import com.example.movieBookingApplication.Service.TheaterService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,7 +19,7 @@ public class TheaterController {
 
     @PostMapping("add-theater")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Theater> addUser(@RequestBody TheaterDTO theaterDTO){
+    public ResponseEntity<Theater> addUser(@Valid @RequestBody TheaterDTO theaterDTO){
         return ResponseEntity.ok(theaterService.addTheater(theaterDTO));
     }
 
@@ -29,7 +30,7 @@ public class TheaterController {
 
     @PutMapping("/update-theater/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Theater> updateTheater(@PathVariable Long id, @RequestBody TheaterDTO theaterDTO){
+    public ResponseEntity<Theater> updateTheater(@PathVariable Long id,@Valid  @RequestBody TheaterDTO theaterDTO){
         return  ResponseEntity.ok(theaterService.updateTheater(id,theaterDTO));
     }
 

@@ -49,6 +49,9 @@ public class AuthService {
         if(userRepository.findByUsername(registerRequestDTO.getUsername()).isPresent()){
             throw ApiException.conflict("Username already exists");
         }
+        if (userRepository.existsByEmail(registerRequestDTO.getEmail())) {
+            throw ApiException.conflict("Email already registered");
+        }
         Set<String> roles = new HashSet<>();
         roles.add("ROLE_USER");
         roles.add("ROLE_ADMIN");

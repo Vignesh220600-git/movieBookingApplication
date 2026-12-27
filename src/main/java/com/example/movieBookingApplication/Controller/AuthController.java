@@ -5,6 +5,7 @@ import com.example.movieBookingApplication.DTO.LoginResponseDTO;
 import com.example.movieBookingApplication.DTO.RegisterRequestDTO;
 import com.example.movieBookingApplication.Entity.User;
 import com.example.movieBookingApplication.Service.AuthService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,11 +20,11 @@ public class AuthController {
     private AuthService authService;
 
     @PostMapping("/register")
-    public ResponseEntity<User> registerNormalUser(@RequestBody RegisterRequestDTO registerRequestDTO){
+    public ResponseEntity<User> registerNormalUser(@Valid   @RequestBody RegisterRequestDTO registerRequestDTO){
         return ResponseEntity.ok(authService.registerNormalUser(registerRequestDTO));
     }
     @PostMapping("/login")
-    public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginRequestDTO loginRequestDTO){
+    public ResponseEntity<LoginResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequestDTO){
         return ResponseEntity.ok(authService.login(loginRequestDTO));
     }
 }
