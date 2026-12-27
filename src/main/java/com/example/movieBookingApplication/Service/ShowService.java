@@ -57,11 +57,11 @@ public class ShowService {
     }
 
     public Show updateShow(Long id, ShowDTO showDTO) {
-        Show show = showRepository.findById(id).orElseThrow(()-> ApiException.notFound("Movie not found"));
+        Show show = showRepository.findById(id).orElseThrow(()-> ApiException.notFound("Show not found"));
 
-        Movie movie = movieRepository.findById(showDTO.getMovieId()).orElseThrow(()->new RuntimeException("No Movie found for id " +showDTO.getMovieId()));
+        Movie movie = movieRepository.findById(showDTO.getMovieId()).orElseThrow(()-> ApiException.notFound("Movie not found"));
 
-        Theater theater = theaterRepository.findById(showDTO.getTheaterId()).orElseThrow(()->new RuntimeException("No Theater found for id " +showDTO.getTheaterId()));
+        Theater theater = theaterRepository.findById(showDTO.getTheaterId()).orElseThrow(()-> ApiException.notFound("Theatre not found"));
 
         show.setPrice(showDTO.getPrice());
         show.setShowTime(showDTO.getShowTime());
