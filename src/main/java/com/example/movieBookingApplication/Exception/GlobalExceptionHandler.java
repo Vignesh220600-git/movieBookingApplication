@@ -2,59 +2,59 @@ package com.example.movieBookingApplication.Exception;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.*;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 @RestControllerAdvice
-public class GlobalExceptionHandler {
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-    private static final Logger logger =
-            LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    // Handle resource not found
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<ErrorResponse> handleRuntimeException(
-            RuntimeException ex) {
-
-        logger.warn("Application error: {}", ex.getMessage());
-
-        ErrorResponse error = new ErrorResponse(
-                404,
-                "Not Found",
-                ex.getMessage()
-        );
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<ErrorResponse> handleApi(ApiException ex) {
+        return build(ex.getStatus(), ex.getMessage());
     }
 
-    // Handle unexpected exceptions
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleDenied(AccessDeniedException ex) {
+        return build(HttpStatus.FORBIDDEN, "You don't have permission to do this.");
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> handleLogin(AuthenticationException ex) {
+        return build(HttpStatus.UNAUTHORIZED, "Wrong username or password.");
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDatabase(DataIntegrityViolationException ex) {
+        log.warn("Database error", ex);
+        return build(HttpStatus.CONFLICT, "This action conflicts with existing data.");
+    }
+
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleGlobalException(
-            Exception ex) {
-
-        logger.error("Unexpected application error", ex);
-
-        ErrorResponse error = new ErrorResponse(
-                500,
-                "Internal Server Error",
-                "Something went wrong. Please try again later."
-        );
-
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(error);
+    public ResponseEntity<ErrorResponse> handleOther(Exception ex) {
+        log.error("Unexpected error", ex);
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong. Please try again.");
     }
-    @ExceptionHandler(MovieNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleMovieNotFound(
-            MovieNotFoundException ex) {
 
-        ErrorResponse error = new ErrorResponse(
-                404,
-                "Not Found",
-                ex.getMessage()
-        );
+    // bad JSON, wrong URL, wrong method
+    @Override
+    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body,
+                                                             HttpHeaders headers, HttpStatusCode code, WebRequest request) {
+        HttpStatus status = HttpStatus.valueOf(code.value());
+        return ResponseEntity.status(status).headers(headers)
+                .body(new ErrorResponse(status.value(), status.getReasonPhrase(),
+                        "Invalid request. Check the URL, method and body."));
+    }
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    private ResponseEntity<ErrorResponse> build(HttpStatus status, String message) {
+        return ResponseEntity.status(status)
+                .body(new ErrorResponse(status.value(), status.getReasonPhrase(), message));
     }
 }

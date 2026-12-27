@@ -5,6 +5,7 @@ import com.example.movieBookingApplication.Entity.Booking;
 import com.example.movieBookingApplication.Entity.Movie;
 import com.example.movieBookingApplication.Entity.Show;
 import com.example.movieBookingApplication.Entity.Theater;
+import com.example.movieBookingApplication.Exception.ApiException;
 import com.example.movieBookingApplication.Repository.MovieRepository;
 import com.example.movieBookingApplication.Repository.ShowRepository;
 import com.example.movieBookingApplication.Repository.TheaterRepository;
@@ -26,9 +27,9 @@ public class ShowService {
     @Autowired
     private MovieRepository movieRepository;
     public Show createShow(ShowDTO showDTO) {
-        Movie movie = movieRepository.findById(showDTO.getMovieId()).orElseThrow(()->new RuntimeException("No Movie found for id " +showDTO.getMovieId()));
+        Movie movie = movieRepository.findById(showDTO.getMovieId()).orElseThrow(()-> ApiException.notFound("Movie not found"));
 
-        Theater theater = theaterRepository.findById(showDTO.getTheaterId()).orElseThrow(()->new RuntimeException("No Theater found for id " +showDTO.getTheaterId()));
+        Theater theater = theaterRepository.findById(showDTO.getTheaterId()).orElseThrow(()->ApiException.notFound("Theatre not found"));
 
         Show show = new Show();
         show.setShowTime(showDTO.getShowTime());
@@ -48,7 +49,7 @@ public class ShowService {
         Optional<List<Show>> showLists = showRepository.findByMovieId(movieID);
         if(showLists.isPresent()){
             return showLists.get();
-        } else throw new RuntimeException("No Shows available for this movie ");
+        } else throw ApiException.notFound("No shows for this movie");
     }
 
     public List<Show> getShowByTheater(Long theaterId) {
@@ -56,7 +57,7 @@ public class ShowService {
     }
 
     public Show updateShow(Long id, ShowDTO showDTO) {
-        Show show = showRepository.findById(id).orElseThrow(()-> new RuntimeException("No show available for the id "+ id));
+        Show show = showRepository.findById(id).orElseThrow(()-> ApiException.notFound("Movie not found"));
 
         Movie movie = movieRepository.findById(showDTO.getMovieId()).orElseThrow(()->new RuntimeException("No Movie found for id " +showDTO.getMovieId()));
 
@@ -74,11 +75,11 @@ public class ShowService {
 
     public void deleteShow(Long id) {
         if(!showRepository.existsById(id)){
-             throw new RuntimeException("No show available for the id "+ id);
+             throw ApiException.notFound("Show not found");
         }
         List <Booking> bookings = showRepository.findById(id).get().getBooking();
         if(!bookings.isEmpty()){
-            throw new RuntimeException("Can't delete show with existing booking");
+            throw ApiException.conflict("Can't delete a show with bookings");
         }
         showRepository.deleteById(id);
     }

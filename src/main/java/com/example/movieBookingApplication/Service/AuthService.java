@@ -4,6 +4,7 @@ import com.example.movieBookingApplication.DTO.LoginRequestDTO;
 import com.example.movieBookingApplication.DTO.LoginResponseDTO;
 import com.example.movieBookingApplication.DTO.RegisterRequestDTO;
 import com.example.movieBookingApplication.Entity.User;
+import com.example.movieBookingApplication.Exception.ApiException;
 import com.example.movieBookingApplication.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -30,7 +31,7 @@ public class AuthService {
 
     public User registerNormalUser(RegisterRequestDTO registerRequestDTO) {
         if(userRepository.findByUsername(registerRequestDTO.getUsername()).isPresent()){
-            throw new RuntimeException("User already register");
+            ApiException.conflict("Username already exists");
         }
         Set<String> roles = new HashSet<>();
         roles.add("ROLE_USER");
@@ -62,7 +63,7 @@ public class AuthService {
     }
 
     public LoginResponseDTO login(LoginRequestDTO loginRequestDTO) {
-        User user = userRepository.findByUsername(loginRequestDTO.getUsername()).orElseThrow(()->new RuntimeException("User not found"));
+        User user = userRepository.findByUsername(loginRequestDTO.getUsername()).orElseThrow(()-> ApiException.unauthorized("Wrong username or password."));
 
         authenticationManager.authenticate(
                new UsernamePasswordAuthenticationToken(

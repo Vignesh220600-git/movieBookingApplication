@@ -5,6 +5,7 @@ import com.example.movieBookingApplication.Entity.Booking;
 import com.example.movieBookingApplication.Entity.BookingStatus;
 import com.example.movieBookingApplication.Entity.Show;
 import com.example.movieBookingApplication.Entity.User;
+import com.example.movieBookingApplication.Exception.ApiException;
 import com.example.movieBookingApplication.Repository.BookingRepository;
 import com.example.movieBookingApplication.Repository.ShowRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,12 +26,12 @@ public class BookingService {
     private ShowRepository showRepository;
 
     public Booking createBooking(BookingDTO bookingDTO, User user) {   // CHANGED
-        Show show = showRepository.findById(bookingDTO.getShow_id()).orElseThrow(()-> new RuntimeException("Show not found"));
+        Show show = showRepository.findById(bookingDTO.getShow_id()).orElseThrow(()-> ApiException.notFound("Show not found"));
         if(!isSeatsAvailable(show.getId(),bookingDTO.getNumberOfSeats())){
-            throw new RuntimeException("Not enough seat are available");
+            throw ApiException.conflict("Not enough seats available");
         }
         if(bookingDTO.getSeatNumbers().size() != bookingDTO.getNumberOfSeats()){
-            throw new RuntimeException("Seats numbers and numbers of seats must be equal");
+            throw ApiException.badRequest("Seat numbers must match seat count");
         }
         validateDuplicateSeats(show.getId(),bookingDTO.getSeatNumbers());
 
@@ -54,10 +55,10 @@ public class BookingService {
     }
 
     public Booking confimrBooking(Long bookingId, User user) {   // CHANGED
-        Booking booking = bookingRepository.findById(bookingId).orElseThrow(()->new RuntimeException("Booking not found"));
+        Booking booking = bookingRepository.findById(bookingId).orElseThrow(()-> ApiException.notFound("Booking not found"));
         checkOwner(booking, user);   // CHANGED
         if(booking.getBookingStatus() != BookingStatus.PENDING){
-            throw new RuntimeException("Booking is not in pending state");
+            throw ApiException.conflict("Booking is not pending");
         }
         //payment process
         booking.setBookingStatus(BookingStatus.CONFIRMED);
@@ -65,7 +66,7 @@ public class BookingService {
     }
 
     public Booking cancelBooking(Long bookingId, User user) {   // CHANGED
-        Booking booking = bookingRepository.findById(bookingId).orElseThrow(()->new RuntimeException("Booking not found"));
+        Booking booking = bookingRepository.findById(bookingId).orElseThrow(()->ApiException.notFound("Booking not found"));
         checkOwner(booking, user);   // CHANGED
         validateCancellation(booking);
         booking.setBookingStatus(BookingStatus.CANCELLED);
@@ -83,17 +84,17 @@ public class BookingService {
     }
 
     public boolean isSeatsAvailable(Long showId, Integer numberOfSeats){
-        Show show = showRepository.findById(showId).orElseThrow(()->new RuntimeException("Shows not found"));
+        Show show = showRepository.findById(showId).orElseThrow(()-> ApiException.notFound("Show not found"));
         int bookedSeats = show.getBooking().stream().filter(booking -> booking.getBookingStatus() != BookingStatus.CANCELLED).mapToInt(Booking::getNumberOfSeats).sum();
         return (show.getTheater().getTheaterCapacity() - bookedSeats) >= numberOfSeats;
     }
 
     private void validateDuplicateSeats(Long showId, List<String> seatNumbers) {
-        Show show = showRepository.findById(showId).orElseThrow(()->new RuntimeException("Shows not found"));
+        Show show = showRepository.findById(showId).orElseThrow(()->ApiException.notFound("Show not found"));
         Set<String> occupiedSeats = show.getBooking().stream().filter(b->b.getBookingStatus()!= BookingStatus.CANCELLED).flatMap(b->b.getSeatNumbers().stream()).collect(Collectors.toSet());
         List<String> duplicateSeats = seatNumbers.stream().filter(occupiedSeats::contains).collect(Collectors.toList());
         if(!duplicateSeats.isEmpty()){
-            throw new RuntimeException("Seats are already booked");
+            throw 	ApiException.conflict("Seats are already booked");
         }
     }
 
@@ -105,10 +106,10 @@ public class BookingService {
         LocalDateTime showTime = booking.getShow().getShowTime();
         LocalDateTime deadLine = showTime.minusHours(2);
         if(LocalDateTime.now().isAfter(deadLine)){
-            throw new RuntimeException("Cannot cancle the booking");
+            throw ApiException.badRequest("Too late to cancel this booking");
         }
         if(booking.getBookingStatus() == BookingStatus.CANCELLED){
-            throw new RuntimeException("Booking Already cancelled");
+            throw ApiException.conflict("Booking is already cancelled");
         }
     }
 }

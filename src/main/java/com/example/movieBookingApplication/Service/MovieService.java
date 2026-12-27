@@ -2,6 +2,7 @@ package com.example.movieBookingApplication.Service;
 
 import com.example.movieBookingApplication.DTO.MovieDTO;
 import com.example.movieBookingApplication.Entity.Movie;
+import com.example.movieBookingApplication.Exception.ApiException;
 import com.example.movieBookingApplication.Repository.MovieRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -36,7 +37,7 @@ public class MovieService {
         if(ListOfMovie.isPresent()){
             return ListOfMovie.get();
         } else {
-            throw new RuntimeException("No movie for genre "+ genre);
+            throw  ApiException.notFound("No movie found for genre " + genre);
         }
     }
     public Movie getMoviesByTitle(String title) {
@@ -44,7 +45,7 @@ public class MovieService {
         if(movie.isPresent()){
             return movie.get();
         } else {
-            throw new RuntimeException("No movie for genre "+ title);
+            throw ApiException.notFound("No movie found with title " + title);
         }
     }
 
@@ -53,14 +54,14 @@ public class MovieService {
         if(ListOfMovie.isPresent()){
             return ListOfMovie.get();
         } else {
-            throw new RuntimeException("No movie for genre "+ language);
+            throw ApiException.notFound("No movie found for language " + language);
         }
     }
 
 
 
     public Movie updateMovie(Long id, MovieDTO movieDTO) {
-        Movie movie = movieRepository.findById(id).orElseThrow(()->new RuntimeException("No movie found for this id "+ id));
+        Movie movie = movieRepository.findById(id).orElseThrow(()-> ApiException.notFound("Movie not found"));
         movie.setName(movieDTO.getName());
         movie.setDescription(movieDTO.getDescription());
         movie.setGenre(movieDTO.getGenre());

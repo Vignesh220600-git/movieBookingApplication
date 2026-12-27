@@ -2,6 +2,7 @@ package com.example.movieBookingApplication.Service;
 
 import com.example.movieBookingApplication.DTO.TheaterDTO;
 import com.example.movieBookingApplication.Entity.Theater;
+import com.example.movieBookingApplication.Exception.ApiException;
 import com.example.movieBookingApplication.Repository.TheaterRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,12 +30,12 @@ public class TheaterService {
         if (theaterList.isPresent()){
             return theaterList.get();
         }
-        else throw new RuntimeException("No Theater found in given location "+ location);
+        else throw ApiException.notFound("No theatre found in " + location);
 
     }
 
     public Theater updateTheater(Long id, TheaterDTO theaterDTO) {
-        Theater theater = theaterRepository.findById(id).orElseThrow(()-> new RuntimeException("No Theater found for given id "+ id));
+        Theater theater = theaterRepository.findById(id).orElseThrow(()-> ApiException.notFound("Theatre not found"));
 
         theater.setTheaterName(theaterDTO.getTheaterName());
         theater.setTheaterLocation(theaterDTO.getTheaterLocation());
