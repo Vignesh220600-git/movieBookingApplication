@@ -27,7 +27,7 @@ public class BookingService {
     private ShowRepository showRepository;
     @Transactional
     public Booking createBooking(BookingDTO bookingDTO, User user) {
-        Show show = showRepository.findById(bookingDTO.getShow_id()).orElseThrow(()-> ApiException.notFound("Show not found"));
+        Show show = showRepository.findByIdForUpdate(bookingDTO.getShow_id()).orElseThrow(()-> ApiException.notFound("Show not found"));
         if(!isSeatsAvailable(show.getId(),bookingDTO.getNumberOfSeats())){
             throw ApiException.conflict("Not enough seats available");
         }
