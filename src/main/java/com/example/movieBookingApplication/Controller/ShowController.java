@@ -16,6 +16,7 @@ public class ShowController {
     @Autowired
     private ShowService showService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("create")
     public ResponseEntity<Show> createShow(@RequestBody ShowDTO showDTO) {
         return ResponseEntity.ok(showService.createShow(showDTO));
@@ -35,7 +36,7 @@ public class ShowController {
     public ResponseEntity<List<Show>> getShowByTheater(@PathVariable Long id) {   // CHANGED
         return ResponseEntity.ok(showService.getShowByTheater(id));
     }
-
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/update/{id}")
     public ResponseEntity<Show> updateShow(@PathVariable Long id ,@RequestBody ShowDTO showDTO){
         return ResponseEntity.ok(showService.updateShow(id,showDTO));
