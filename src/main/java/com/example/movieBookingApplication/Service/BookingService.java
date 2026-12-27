@@ -11,6 +11,7 @@ import com.example.movieBookingApplication.Repository.ShowRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,7 +25,7 @@ public class BookingService {
 
     @Autowired
     private ShowRepository showRepository;
-
+    @Transactional
     public Booking createBooking(BookingDTO bookingDTO, User user) {
         Show show = showRepository.findById(bookingDTO.getShow_id()).orElseThrow(()-> ApiException.notFound("Show not found"));
         if(!isSeatsAvailable(show.getId(),bookingDTO.getNumberOfSeats())){
@@ -77,7 +78,7 @@ public class BookingService {
         return bookingRepository.findByBookingStatus(status);
     }
 
-    private void checkOwner(Booking booking, User user) {   : new method
+    private void checkOwner(Booking booking, User user) {
         if (!booking.getUser().getId().equals(user.getId())) {
             throw new AccessDeniedException("This is not your booking");
         }
