@@ -33,7 +33,7 @@ public class ShowController {
     }
 
     @GetMapping("/by-theater/{id}")
-    public ResponseEntity<List<Show>> getShowByTheater(@PathVariable Long id) {   // CHANGED
+    public ResponseEntity<List<Show>> getShowByTheater(@PathVariable Long id) {
         return ResponseEntity.ok(showService.getShowByTheater(id));
     }
     @PreAuthorize("hasRole('ADMIN')")

@@ -9,7 +9,7 @@ import com.example.movieBookingApplication.Exception.ApiException;
 import com.example.movieBookingApplication.Repository.BookingRepository;
 import com.example.movieBookingApplication.Repository.ShowRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.AccessDeniedException;   // CHANGED
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -25,7 +25,7 @@ public class BookingService {
     @Autowired
     private ShowRepository showRepository;
 
-    public Booking createBooking(BookingDTO bookingDTO, User user) {   // CHANGED
+    public Booking createBooking(BookingDTO bookingDTO, User user) {
         Show show = showRepository.findById(bookingDTO.getShow_id()).orElseThrow(()-> ApiException.notFound("Show not found"));
         if(!isSeatsAvailable(show.getId(),bookingDTO.getNumberOfSeats())){
             throw ApiException.conflict("Not enough seats available");
@@ -54,9 +54,9 @@ public class BookingService {
         return bookingRepository.findByShowId(id);
     }
 
-    public Booking confimrBooking(Long bookingId, User user) {   // CHANGED
+    public Booking confimrBooking(Long bookingId, User user) {
         Booking booking = bookingRepository.findById(bookingId).orElseThrow(()-> ApiException.notFound("Booking not found"));
-        checkOwner(booking, user);   // CHANGED
+        checkOwner(booking, user);
         if(booking.getBookingStatus() != BookingStatus.PENDING){
             throw ApiException.conflict("Booking is not pending");
         }
@@ -65,9 +65,9 @@ public class BookingService {
         return bookingRepository.save(booking);
     }
 
-    public Booking cancelBooking(Long bookingId, User user) {   // CHANGED
+    public Booking cancelBooking(Long bookingId, User user) {
         Booking booking = bookingRepository.findById(bookingId).orElseThrow(()->ApiException.notFound("Booking not found"));
-        checkOwner(booking, user);   // CHANGED
+        checkOwner(booking, user);
         validateCancellation(booking);
         booking.setBookingStatus(BookingStatus.CANCELLED);
         return bookingRepository.save(booking);
@@ -77,7 +77,7 @@ public class BookingService {
         return bookingRepository.findByBookingStatus(status);
     }
 
-    private void checkOwner(Booking booking, User user) {   // CHANGED: new method
+    private void checkOwner(Booking booking, User user) {   : new method
         if (!booking.getUser().getId().equals(user.getId())) {
             throw new AccessDeniedException("This is not your booking");
         }

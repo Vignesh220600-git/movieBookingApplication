@@ -38,18 +38,18 @@ public class BookingController {
 
     @PutMapping("{id}/confirm")
     public ResponseEntity<Booking> confirmBooking(@PathVariable Long id,
-                                                  @AuthenticationPrincipal User user) {   // CHANGED
+                                                  @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(bookingService.confimrBooking(id, user));
     }
 
     @PutMapping("{id}/cancel")
     public ResponseEntity<Booking> cancelBooking(@PathVariable Long id,
-                                                 @AuthenticationPrincipal User user) {   // CHANGED
+                                                 @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(bookingService.cancelBooking(id, user));
     }
 
     @GetMapping("get-booking-by-status/{status}")
-    @PreAuthorize("hasRole('ADMIN')")   // CHANGED
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<Booking>> getBookingByStatus(@PathVariable BookingStatus status) {
         return ResponseEntity.ok(bookingService.getBookingByStatus(status));
     }
